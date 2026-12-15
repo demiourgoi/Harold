@@ -123,19 +123,25 @@ self-contained.
 ## 7. harold-mcp bundling and installation
 
 - **Decision**:
-  - `Makefile` `skills` target copies both `../skills/maude-manual` and `../skills/munit-testing`
-    into `src/harold_mcp/skills/` (existing git-ignored, hatchling-`artifacts`-shipped pattern).
-  - `skill_install.py` generalizes from one hard-coded skill to the **set of bundled skills**
-    (`SKILLS` constant tuple; per-name source resolution; per-name install with the existing
-    full-refresh semantics; missing artifact → error naming the skill and `make skills`, the
-    existing message pattern). The `setup` command installs every bundled skill; its help/docs
-    update accordingly. Stays stdlib-only (constitution).
-  - Unit tests extended: packaged-source resolution per skill; install/refresh behavior per skill;
-    the existing skip-when-absent behavior preserved.
+  - `Makefile` `skills` target copies **every skill directory** under `../skills/` into
+    `src/harold_mcp/skills/` (existing git-ignored, hatchling-`artifacts`-shipped pattern); a new
+    monorepo skill ships with zero Makefile changes.
+  - `skill_install.py` discovers the bundled skills **dynamically** — the set is whatever the
+    packaged `harold_mcp/skills/` tree contains (directories only; no skill name is hard-coded
+    anywhere in harold-mcp source). Per-skill install keeps the existing full-refresh semantics;
+    an absent or empty packaged tree raises the `make skills` error (setup never succeeds as a
+    silent zero-skill install). The `setup` command installs every discovered skill; its
+    help/docs update accordingly. Stays stdlib-only (constitution).
+  - Unit tests extended: discovery (which subdirectories are found); per-skill install/refresh
+    behavior; the absent/empty-tree error; the existing skip-when-absent behavior preserved.
 - **Rationale**: The clarify session chose bundling; the maude-manual pipeline (make skills →
-  artifacts → wheel/sdist → `harold-mcp setup`) already exists and needs only the set extension.
+  artifacts → wheel/sdist → `harold-mcp setup`) already exists. Dynamic discovery was chosen at
+  the checklist first pass (reviewer decision) so FR-006's "no library-specific code" stays
+  literal — a hard-coded skill list would itself be library-specific wiring.
 - **Alternatives rejected**: monorepo-only distribution (agents would not discover the skill
-  through Harold); bundling later (splits the release story for no gain).
+  through Harold); bundling later (splits the release story for no gain); a hard-coded `SKILLS`
+  tuple naming `munit-testing` (rejected — every new skill would need an installer edit, and the
+  name in harold-mcp source contradicts FR-006).
 
 ## 8. Reference integration test
 

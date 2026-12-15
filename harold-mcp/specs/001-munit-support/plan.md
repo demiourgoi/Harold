@@ -95,15 +95,15 @@ skills/
         └── munit_setup.py           # stdlib Python 3: copy assets, generate wrapper + CI entry
 
 # harold-mcp — bundling, installation, reference tests
-Makefile                              # skills: copy both skills; munit-fixtures: copy MUnit
+Makefile                              # skills: copy every skill dir from ../skills/; munit-fixtures: copy MUnit
                                       # assets into tests/integration/fixtures/munit/ (git-ignored);
                                       # test/test-integration depend on munit-fixtures
 .gitignore                            # + tests/integration/fixtures/munit/
 src/harold_mcp/
-├── skill_install.py                  # generalize to the set of bundled skills
+├── skill_install.py                  # discover and install every bundled skill dynamically
 └── skills/                           # git-ignored, make skills output (maude-manual + munit-testing)
 tests/
-├── unit/test_skill_install.py        # set-based resolution/install/refresh + skip semantics
+├── unit/test_skill_install.py        # discovery + per-skill install/refresh + absent-tree error
 └── integration/
     ├── fixtures/
     │   ├── munit/                    # git-ignored Makefile copies of the skill assets

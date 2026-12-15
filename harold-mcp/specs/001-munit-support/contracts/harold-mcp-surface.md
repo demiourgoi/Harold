@@ -5,20 +5,22 @@
 The complete set of harold-mcp-facing interfaces this feature touches. Everything else in
 harold-mcp is untouched (spec FR-006).
 
-## 1. `skill_install.py` — set-based installation
+## 1. `skill_install.py` — dynamic discovery of the bundled skills
 
 ```python
-SKILLS: tuple[str, ...] = ("maude-manual", "munit-testing")   # the bundled skill set
-
+def bundled_skills() -> tuple[str, ...]: ...          # discovered subdirectories of the packaged skills tree
 def skill_source(skill_name: str) -> Path: ...        # packaged source dir for one skill
 def install_skill(destination_base: Path, skill_name: str, *, source: Path | None = None) -> Path: ...
 ```
 
-- **Contract change**: from one hard-coded skill (`SKILL_NAME = "maude-manual"`) to the set.
+- **Contract change**: from one hard-coded skill (`SKILL_NAME = "maude-manual"`) to **dynamic
+  discovery**: the bundled set is whatever the packaged `harold_mcp/skills/` tree contains
+  (directories only) — no skill name is hard-coded anywhere in harold-mcp source, keeping FR-006's
+  "no library-specific code" literal (reviewer decision at the checklist first pass).
 - **Per-skill semantics unchanged**: full-refresh install (existing directory removed first),
   siblings untouched, destination `<base>/<skill_name>`.
-- **Missing packaged skill**: `FileNotFoundError` naming the skill and `make skills` (the existing
-  message pattern, per skill).
+- **Absent or empty packaged tree**: `FileNotFoundError` naming `make skills` — the setup command
+  must never succeed as a silent zero-skill install (spec Edge Cases).
 - **Constraint**: stays stdlib-only (constitution V/VII).
 
 ## 2. `setup` CLI command
@@ -31,7 +33,7 @@ def install_skill(destination_base: Path, skill_name: str, *, source: Path | Non
 
 | Target | Change |
 | --- | --- |
-| `skills` | copies **both** `../skills/maude-manual` and `../skills/munit-testing` into `src/harold_mcp/skills/` (same git-ignored, hatchling-`artifacts`-shipped pattern) |
+| `skills` | copies **every skill directory** under `../skills/` (directories only, not the README/Makefile) into `src/harold_mcp/skills/` — a new monorepo skill ships with zero Makefile changes (same git-ignored, hatchling-`artifacts`-shipped pattern) |
 | `munit-fixtures` (new) | copies `../skills/munit-testing/assets/*.maude` into `tests/integration/fixtures/munit/` (git-ignored); **skips with a notice** when the monorepo skill is absent (plain checkout) |
 | `test`, `test-integration` | depend on `munit-fixtures` |
 

@@ -101,11 +101,12 @@ One test case inside the munit unit.
 
 ## 9. Installed skill set (setup output)
 
-- **Shape**: the destination skills directory contains one directory per bundled skill:
-  `maude-manual/` and `munit-testing/`, each a full refresh of its packaged source.
-- **Validation rules**: `setup` installs the **set**; a missing packaged skill fails with an error
-  naming the skill and the missing build step; an individual skill's failure does not silently
-  skip it (spec US6 scenario 4).
+- **Shape**: the destination skills directory contains one directory per **discovered** bundled
+  skill (`maude-manual/` and `munit-testing/` today), each a full refresh of its packaged source;
+  the set is discovered from the packaged skills tree at install time, never hard-coded.
+- **Validation rules**: `setup` installs every discovered skill; an absent or empty packaged
+  skills tree fails with an error naming the missing build step — never a silent zero-skill
+  success (spec US6 scenario 4); an individual skill's failure does not silently skip it.
 
 ## 10. Vendored MUnit snapshot (attribution entity)
 
