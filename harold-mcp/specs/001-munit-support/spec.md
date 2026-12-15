@@ -15,6 +15,7 @@
 - Q: Should we replace the transparent tool-integrated MUnit preload with the skill-based design (agent skill with MUnit assets copied into the user's project, non-interactive runner instructions, no hidden loading)? → A: Yes — pivot to the skill-based design, and additionally keep a reference integration test in harold-mcp: the Makefile test target copies the same MUnit Maude files used in the skill (git-ignored to avoid duplication) so the suite verifies that `maude_run` can run MUnit tests and provides a reference example of using MUnit with Harold.
   - Rationale recorded: a hidden preload makes dev-time behavior diverge from CI behavior in an ecosystem with no dependency management; the skill-based design keeps Harold's tools library-agnostic and the user's project self-contained.
 - Q: Should harold-mcp bundle and install the munit-testing skill the same way it bundles maude-manual, or should the skill live only in the monorepo? → A: Bundle in harold-mcp — follow the maude-manual precedent: the build copies the skill into the package, the wheel/sdist ships it, and `harold-mcp setup` installs the set of bundled skills.
+- Plan-phase amendment (2026-12-15, `/speckit-plan`): the User Story 4 scenario for invalid test content and the new FR-010 were corrected to the skill-based design's actual behavior — invalid test content surfaces as a driver-level error report (data), because the test text reaches the engine as a string; the tool's per-step parse-failure outcome applies only to the wrapper file and step term. The pre-pivot wording promised a tool-level per-step parse error, which only the abandoned tool-integrated design could produce.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -76,7 +77,7 @@ When something is wrong — the test file is not valid MUnit syntax, the `munit`
 
 **Acceptance Scenarios**:
 
-1. **Given** a run whose test content is not a valid `munit <module> is <assertions> endu` unit, **When** the run executes, **Then** the step produces the tool's existing parse-failure outcome (data, not an exception), stopping the run per the tool's existing semantics.
+1. **Given** a run whose test content is not a valid `munit <module> is <assertions> endu` unit, **When** the run executes, **Then** the result is a clear error report naming the parse problem — reported data, not an exception.
 2. **Given** a valid test unit whose header names a module the session did not load, **When** the run executes, **Then** the result names that module as the problem.
 3. **Given** a project where the library files were not copied (or were removed), **When** the agent follows the skill's guidance, **Then** it can diagnose the missing dependency and repair it with the skill's copy step.
 
@@ -140,6 +141,7 @@ A reviewer or redistributor — of Harold, of the skill, or of a user project th
 - **FR-007**: The vendored MUnit files and any derivatives MUST carry attribution in the project's established third-party style: a provenance notice stating the upstream project, author, and license; a per-file status table (verbatim copy or documented derivative with its modifications stated); the full upstream license text; and license sidecars that travel with the files wherever the skill's assets are copied.
 - **FR-008**: The skill MUST follow the monorepo's agent-skill conventions: valid Agent Skills frontmatter (the monorepo's skill validation must pass), a documented entry in the monorepo skills README describing origin, contents, and usage, and content grounded in the upstream MUnit documentation and the upstream example suites (MUnit examples and maudec's tests).
 - **FR-009**: harold-mcp MUST bundle the skill the way it bundles maude-manual: the build copies the skill into the package, the published wheel and sdist ship it together with its attribution, and the setup command installs the set of bundled skills (so a fresh `harold-mcp setup` delivers both the manual and the MUnit skill).
+- **FR-010**: Broken test inputs MUST be reported data with clear attribution: test content that is not a valid single `munit <module> is <assertions> endu` unit yields an error report naming the parse problem; a `munit` header naming a module the session did not load yields a report naming that module; an assertion that does not parse in the module under test is a failed test case with a no-parse message. None of these abort the suite's remaining assertions or raise tool errors; a malformed wrapper file or step term keeps the tool's existing load-failure and per-step parse-failure outcomes.
 
 ### Key Entities
 

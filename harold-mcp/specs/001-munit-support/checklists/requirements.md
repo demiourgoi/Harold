@@ -50,4 +50,9 @@
 - Zero [NEEDS CLARIFICATION] markers: the clarify session recorded its two decisions (architecture
   pivot; bundling in harold-mcp) in the spec's Clarifications section; all other open choices
   remain documented defaults in the Assumptions section.
+- Validation run 3 (2026-12-15, after `/speckit-plan`): all items still pass; no checkbox states
+  changed. The plan phase added FR-010 and corrected the User Story 4 invalid-content scenario to
+  the skill-based behavior (invalid test content is a driver-level error report — data — because
+  the test text reaches the engine as a string); the amendment is recorded in the spec's
+  Clarifications section.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`.
