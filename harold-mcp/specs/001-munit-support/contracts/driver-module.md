@@ -32,8 +32,8 @@ op runTests : String -> String .
   - A `munit` header naming a module the session did not load yields a report naming that module
     (upstream `procMUnit` semantics: `<0, 0, 'module 'is 'not 'loaded>` rendered as the report).
   - Assertion failures are included in the report; the suite always runs to completion.
-  - No top-level commands, no `loop`, no external objects; loads in any Maude 3.5.1 with the
-    standard prelude.
+  - No top-level commands, no `loop`, no external objects; loads in any Maude 3.x interpreter
+    with the standard prelude (developed and verified against the 3.5.1 harold-mcp pins).
 
 ## 2. Runner wrapper (generated; e.g. `run-foo-tests.maude`)
 

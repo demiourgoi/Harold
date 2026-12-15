@@ -55,4 +55,8 @@
   the skill-based behavior (invalid test content is a driver-level error report — data — because
   the test text reaches the engine as a string); the amendment is recorded in the spec's
   Clarifications section.
+- Validation run 4 (2026-12-15, after the `/speckit-checklist` first pass): all items still pass;
+  no checkbox states changed. The first pass added FR-011 (the report-content and
+  failures-are-data requirement, which had lost its FR home in the clarify rewrite) — recorded in
+  the spec's Clarifications section.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`.

@@ -20,10 +20,11 @@ python3 <skill-dir>/scripts/munit_setup.py --project <dir> --test <test-file> [-
 
 ## Behavior
 
-1. **Copy assets**: copy `assets/mUnit.maude`, `assets/munit-driver.maude` (and the attribution
-   sidecars) into `<project>/munit/` (a dedicated subdirectory; sibling-relative `load`s in the
-   wrapper point there). Existing copies are refreshed (full refresh semantics: stale files from
-   older assets do not survive).
+1. **Copy assets**: copy **every file in `assets/`** (the vendored `mUnit.maude`, the driver
+   module, and the attribution sidecars — `NOTICE.md`, the `LICENSE-*` files, `GPLv3.txt`) into
+   `<project>/munit/` (a dedicated subdirectory; sibling-relative `load`s in the wrapper point
+   there). Existing copies are refreshed (full refresh semantics: stale files from older assets
+   do not survive).
 2. **Generate the runner wrapper** `<project>/run-<test-stem>.maude` from the contract in
    [driver-module.md §2](driver-module.md): sibling-relative `load`s, constants module named
    `<TEST-STEM>-RUN`, test text escaped per [research.md §3](../research.md) (`\`, `"`, LF/CRLF →
