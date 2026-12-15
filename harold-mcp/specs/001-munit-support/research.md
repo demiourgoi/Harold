@@ -156,7 +156,7 @@ self-contained.
      (module + test file), then runs the generated wrapper through `maude_run`, asserting the same
      outcomes — proving the recipe an agent follows actually works end-to-end.
   The MUnit `.maude` files these tests load come from a **Makefile-copied, git-ignored** directory
-  `tests/integration/fixtures/munit/` (new prerequisite target copying
+  `tests/integration/fixtures/munit_project/munit/` (new prerequisite target copying
   `../skills/munit-testing/assets/*.maude`), as the maintainer specified — single source of truth,
   no duplication. Both tests **skip cleanly** (with a reason naming the missing prerequisite) when
   the monorepo skill or the copied files are absent, preserving green plain checkouts — the

@@ -15,8 +15,9 @@ The unit under test's companion file, written by the agent in MUnit's documented
 - **Validation rules**:
   - `<module-name>` must name a module loaded in the same session (by the wrapper's `load`s);
     otherwise the run reports the problem naming that module (spec US4).
-  - Anything that is not a valid unit is a parse failure of the run (spec FR-006 — per-step
-    `parse-error` semantics of `maude_run`).
+  - Anything that is not a valid unit yields an error report naming the parse problem —
+    reported data; the `reduce` step stays `ok` (spec FR-010; the tool's load-failure and
+    per-step parse-failure outcomes apply only to a malformed wrapper file or step term).
   - An empty assertion list is valid: zero executed, zero failed.
 - **Lifecycle**: authored by the agent → read by the skill's script (never by the interpreter
   directly; Maude file access is disabled inside calls) → carried as an escaped string constant.
@@ -83,7 +84,8 @@ One test case inside the munit unit.
   re-declared from MUnit's `io.maude`), then MUnit's `procMUnit`, then the color-filtered report
   renderer; a no-parse input yields an error report string (not a Maude-level error).
 - **Validation rules**: pure meta-level evaluation; no `FILE`/`STD-STREAM` objects, no `loop`,
-  no top-level commands; loads cleanly in any Maude 3.5.1 with the prelude.
+  no top-level commands; loads in any Maude 3.x interpreter with the standard prelude
+  (developed and verified against the 3.5.1 harold-mcp pins).
 - **Relationships**: imports MUnit's `MUNIT-COMMAND-PROCESSING` (from the vendored `mUnit.maude`)
   and prelude modules (`META-LEVEL`, `LEXICAL`, `CONVERSION`).
 
@@ -122,7 +124,7 @@ One test case inside the munit unit.
 
 - **Committed**: `tests/integration/fixtures/munit_project/` — module under test, runner wrapper
   with inlined test content, CI entry (original harold content).
-- **Generated, git-ignored**: `tests/integration/fixtures/munit/` — Makefile copies of the skill's
+- **Generated, git-ignored**: `tests/integration/fixtures/munit_project/munit/` — Makefile copies of the skill's
   `assets/*.maude` (single source of truth).
 - **Validation rules**: tests skip with an explanatory reason when either source or copy is
   absent; assertions target report counts and per-assertion text (spec FR-005).

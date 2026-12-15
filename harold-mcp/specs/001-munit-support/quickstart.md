@@ -31,7 +31,7 @@ and the full GPLv3 text ([data-model.md §9-10](data-model.md)).
 ## 3. The reference example runs through `maude_run` (the capability proof)
 
 ```sh
-make munit-fixtures                                # copies the skill's MUnit assets into tests/integration/fixtures/munit/
+make munit-fixtures                                # copies the skill's MUnit assets into tests/integration/fixtures/munit_project/munit/
 UV_CACHE_DIR=/tmp/uv-cache uv run python -m pytest tests/integration/test_maude_munit_integration.py -v
 ```
 

@@ -22,7 +22,7 @@
 
 ### User Story 1 - Write and run MUnit tests through Harold (Priority: P1)
 
-A coding agent developing a Maude module with Harold wants unit tests, as it would write them in any other language. The `munit-testing` agent skill teaches it the MUnit way: the test-file syntax (`munit <module> is <assertions> endu`), the documented assertion kinds, and a recipe to run those tests non-interactively through `maude_run` — including helper Maude modules that make the run simple and robust. The agent writes the test file, follows the recipe, calls `maude_run`, and reads the outcome: how many test cases passed, how many failed, and the per-assertion messages. No interactive session, no prompt loop, no stdio tricks.
+A coding agent developing a Maude module with Harold wants unit tests, as it would write them in any other language. The `munit-testing` agent skill teaches it the MUnit way: the test-file syntax (`munit <module> is <assertions> endu`), the documented assertion kinds, and a recipe to run those tests non-interactively through `maude_run` — including generated runner wrappers that make the run simple and robust. The agent writes the test file, follows the recipe, calls `maude_run`, and reads the outcome: how many test cases passed, how many failed, and the per-assertion messages. No interactive session, no prompt loop, no stdio tricks.
 
 **Why this priority**: This is the feature's entire reason to exist: coding agents write unit tests, and until now they have had no way to run them in Maude. Everything else exists to make this story reliable and honest.
 
@@ -38,15 +38,15 @@ A coding agent developing a Maude module with Harold wants unit tests, as it wou
 
 ### User Story 2 - The project runs the same tests on CI (Priority: P1)
 
-The tests the agent writes in Harold are not Harold-only. Because the skill's copy step puts the MUnit library files and the helper runner modules into the user's project itself — explicitly and visibly — the project is self-contained: a CI job with plain Maude runs the same test files and reports the same outcomes, with no Harold present. What works at the agent's desk works on CI; nothing is silently available only inside Harold.
+The tests the agent writes in Harold are not Harold-only. Because the skill's copy step puts the MUnit library files and the driver module into the user's project itself — explicitly and visibly — the project is self-contained: a CI job with plain Maude runs the same test files and reports the same outcomes, with no Harold present. What works at the agent's desk works on CI; nothing is silently available only inside Harold.
 
 **Why this priority**: Harold's tools are bounded development-time tools, and Maude has no dependency management. Hidden availability would let the user believe their project is CI-ready when it is not. CI parity is the property that makes the feature honest.
 
-**Independent Test**: Take a project set up by the skill (MUnit files copied in, tests written, runner helper generated), run the tests once through `maude_run` and once with a plain Maude invocation as a CI job would, and verify both report the same results.
+**Independent Test**: Take a project set up by the skill (MUnit files copied in, tests written, runner wrapper generated), run the tests once through `maude_run` and once with a plain Maude invocation as a CI job would, and verify both report the same results.
 
 **Acceptance Scenarios**:
 
-1. **Given** a project where the skill's copy step has placed the MUnit library and helper modules, **When** the tests run, **Then** everything the tests need is inside the project — no Harold-specific state, no hidden library, no environment outside the project.
+1. **Given** a project where the skill's copy step has placed the MUnit library and driver module, **When** the tests run, **Then** everything the tests need is inside the project — no Harold-specific state, no hidden library, no environment outside the project.
 2. **Given** the same project, **When** a CI job runs the tests with plain Maude, **Then** the outcomes match the Harold run.
 3. **Given** any `maude_run` or `maude_program_diagnostics` call, **When** it runs, **Then** the tools behave exactly as before this feature: no preloading, no new commands, no MUnit-specific behavior hidden inside the tools.
 
@@ -54,7 +54,7 @@ The tests the agent writes in Harold are not Harold-only. Because the skill's co
 
 ### User Story 3 - The skill gives correct, usable MUnit knowledge (Priority: P2)
 
-The skill is not a pointer to upstream docs; it is a working knowledge base for the agent: the full assertion vocabulary with semantics, when to use each kind, worked examples based on the upstream MUnit examples and maudec's test suites, and the non-interactive runner recipe with helper modules. An agent that has never seen Maude testing can, from the skill alone, write and run a correct suite.
+The skill is not a pointer to upstream docs; it is a working knowledge base for the agent: the full assertion vocabulary with semantics, when to use each kind, worked examples based on the upstream MUnit examples and maudec's test suites, and the non-interactive runner recipe with its generated runner wrappers. An agent that has never seen Maude testing can, from the skill alone, write and run a correct suite.
 
 **Why this priority**: The runtime pieces (assets, script) are worthless if the agent uses them wrong; the knowledge content is what closes the loop. It is P2 because Stories 1-2 can be demonstrated with hand-written instructions during development.
 
@@ -86,15 +86,15 @@ When something is wrong — the test file is not valid MUnit syntax, the `munit`
 
 ### User Story 5 - `maude_run`'s MUnit capability stays verified and exemplified (Priority: P2)
 
-Harold's own test suite grows a reference integration test: the Makefile copies the same MUnit Maude files the skill ships (git-ignored, so no duplication) into the test tree, and the suite runs a realistic module + MUnit test through `maude_run` and asserts the outcomes. If a future change to `maude_run` breaks non-interactive MUnit runs, the suite fails; meanwhile, the fixture doubles as the canonical example of using MUnit with Harold.
+Harold's own test suite grows reference integration tests: the Makefile copies the same MUnit Maude files the skill ships (git-ignored, so no duplication) into the test tree, and the suite runs a realistic module + MUnit test through `maude_run` and asserts the outcomes. If a future change to `maude_run` breaks non-interactive MUnit runs, the suite fails; meanwhile, the fixture doubles as the canonical example of using MUnit with Harold.
 
 **Why this priority**: It is the guard rail for everything above, and it prevents silent drift between the skill's recipe and the tool's behavior. It can land after the skill itself, so P2.
 
-**Independent Test**: Run harold-mcp's test target; the MUnit integration test copies the skill's files and passes, and its fixture can be read as a worked example.
+**Independent Test**: Run harold-mcp's test target; the MUnit integration tests copy the skill's files and pass, and their fixtures read as worked examples.
 
 **Acceptance Scenarios**:
 
-1. **Given** harold-mcp's repository, **When** its test target runs, **Then** the MUnit integration test executes `maude_run` against a real MUnit suite and asserts the expected pass/fail outcomes.
+1. **Given** harold-mcp's repository, **When** its test target runs, **Then** the MUnit integration tests execute `maude_run` against a real MUnit suite and assert the expected pass/fail outcomes.
 2. **Given** the skill's asset files, **When** the test target prepares, **Then** the MUnit files used by the test are copies of the skill's own assets (single source of truth; the copies are git-ignored).
 3. **Given** a regression that breaks non-interactive MUnit runs, **When** the suite runs, **Then** the reference test fails, naming the broken capability.
 
@@ -117,7 +117,7 @@ A reviewer or redistributor — of Harold, of the skill, or of a user project th
 
 ### Edge Cases
 
-- Test content containing characters that need escaping (quotes, backslashes, newlines in assertions): the skill's helper-generation recipe must produce a correct runner regardless of the test text.
+- Test content containing characters that need escaping (quotes, backslashes, newlines in assertions): the skill's wrapper-generation recipe must produce a correct runner regardless of the test text.
 - An assertion that is valid MUnit syntax but references operators absent from the module under test: reported as a failed test case with MUnit's no-parse message, not a tool error.
 - A `munit` header naming a module that exists but cannot serve as the evaluation context (e.g. a theory module): a clear error naming the module.
 - A search-based assertion (`hasSolution`/`noSolution`/`assertReachable` unbounded) whose search diverges: the run surfaces the tool's existing timeout failure; it can never hang.
@@ -133,12 +133,12 @@ A reviewer or redistributor — of Harold, of the skill, or of a user project th
 
 ### Functional Requirements
 
-- **FR-001**: Harold MUST provide an agent skill named `munit-testing` that teaches coding agents to use MUnit with Harold: the MUnit test-file syntax and all twelve documented assertion kinds with their upstream semantics, guidance on when to write tests, a recipe to run test files non-interactively through `maude_run` (using helper Maude modules where they simplify the run), and guidance to run the same tests on CI with plain Maude.
-- **FR-002**: The skill's assets MUST include the MUnit library Maude files (a pinned, documented upstream snapshot) and any helper modules the non-interactive recipe needs.
-- **FR-003**: The skill MUST include a script that copies the MUnit library and helper modules into the user's project directory on demand; the copy MUST be explicit and user-visible (the project must remain self-contained and CI-portable, with no Harold-only or hidden dependencies).
+- **FR-001**: Harold MUST provide an agent skill named `munit-testing` that teaches coding agents to use MUnit with Harold: the MUnit test-file syntax and all twelve documented assertion kinds with their upstream semantics, guidance on when to write tests, a recipe to run test files non-interactively through `maude_run` (using generated runner wrappers where they simplify the run), and guidance to run the same tests on CI with plain Maude.
+- **FR-002**: The skill's assets MUST include the MUnit library Maude files (a pinned, documented upstream snapshot) and the driver module the non-interactive recipe needs.
+- **FR-003**: The skill MUST include a script that copies the MUnit library and driver module into the user's project directory on demand; the copy MUST be explicit and user-visible (the project must remain self-contained and CI-portable, with no Harold-only or hidden dependencies).
 - **FR-004**: The skill's non-interactive recipe MUST work identically inside Harold — where `maude_run` runs on a fresh interpreter with Maude file access disabled inside the call — and under plain Maude on CI; it MUST NOT rely on interactive prompts, reading standard input, or scraping interpreter output.
-- **FR-005**: harold-mcp's test suite MUST include a reference integration test verifying that `maude_run` executes MUnit test files correctly (a realistic module under test, a MUnit test file, and the skill's runner recipe), and the MUnit files used by that test MUST be copies of the skill's own asset files, produced by the test target from the skill directory and git-ignored in harold-mcp (single source of truth, no duplication).
-- **FR-006**: `maude_run` and `maude_program_diagnostics` MUST NOT change behavior: no MUnit preloading, no new commands, no library-specific code; Harold's tools stay library-agnostic, and the only harold-mcp-side additions are the reference integration test and the skill's distribution wiring.
+- **FR-005**: harold-mcp's test suite MUST include reference integration tests verifying that `maude_run` executes MUnit test files correctly (a realistic module under test with passing and failing assertions plus a search case, a MUnit test file, and the skill's runner recipe), and the MUnit files used by those tests MUST be copies of the skill's own asset files, produced by the test target from the skill directory and git-ignored in harold-mcp (single source of truth, no duplication).
+- **FR-006**: `maude_run` and `maude_program_diagnostics` MUST NOT change behavior: no MUnit preloading, no new commands, no library-specific code; Harold's tools stay library-agnostic, and the only harold-mcp-side additions are the reference integration tests and the skill's distribution wiring.
 - **FR-007**: The vendored MUnit files and any derivatives MUST carry attribution in the project's established third-party style: a provenance notice stating the upstream project, author, and license; a per-file status table (verbatim copy or documented derivative with its modifications stated); the full upstream license text; and license sidecars that travel with the files wherever the skill's assets are copied.
 - **FR-008**: The skill MUST follow the monorepo's agent-skill conventions: valid Agent Skills frontmatter (the monorepo's skill validation must pass), a documented entry in the monorepo skills README describing origin, contents, and usage, and content grounded in the upstream MUnit documentation and the upstream example suites (MUnit examples and maudec's tests).
 - **FR-009**: harold-mcp MUST bundle the skill the way it bundles maude-manual: the build copies the skill into the package, the published wheel and sdist ship it together with its attribution, and the setup command installs the set of bundled skills (so a fresh `harold-mcp setup` delivers both the manual and the MUnit skill).
@@ -149,7 +149,7 @@ A reviewer or redistributor — of Harold, of the skill, or of a user project th
 
 - **MUnit test file**: a file containing exactly one `munit <module> is <assertions> endu` unit, in MUnit's documented syntax; the header names the module under test, which must be among the modules the session loads.
 - **Assertion**: one of MUnit's twelve documented test kinds, evaluated in the named module's context; it passes or fails, with a readable message recording the outcome; failures are reported data, never exceptions.
-- **Runner helper**: the Maude module(s) the skill's recipe generates or instructs the agent to create — loading the module under test and the MUnit library, carrying the test content, and invoking the MUnit engine non-interactively.
+- **Runner wrapper**: the Maude file(s) the skill's recipe generates in the user's project — loading the module under test and the MUnit library, carrying the test content, and invoking the driver (which in turn invokes the MUnit engine) non-interactively.
 - **The `munit-testing` skill**: an agent skill (knowledge content, MUnit library assets, provenance notices, and the copy script) that lives in the Harold monorepo's skills directory.
 - **Reference integration test**: harold-mcp's test-suite entry that exercises the MUnit flow through `maude_run` using the skill's own asset files.
 - **Vendored MUnit snapshot**: the pinned upstream release the skill distributes, together with the attribution artifacts identifying its origin, license, and modification status.
@@ -160,7 +160,7 @@ A reviewer or redistributor — of Harold, of the skill, or of a user project th
 
 - **SC-001**: An agent with the skill and Harold goes from a written module and test file to a complete pass/fail outcome in a single `maude_run` session, with no interactive step — verified against test files modeled on the upstream examples.
 - **SC-002**: A project set up by the skill runs the identical test files with plain Maude (as CI would) and reports the identical outcomes; the project contains everything the tests need.
-- **SC-003**: harold-mcp's existing quality gates pass with no behavior change in its tools, and the new reference MUnit integration test passes as part of the suite.
+- **SC-003**: harold-mcp's existing quality gates pass with no behavior change in its tools, and the new reference MUnit integration tests pass as part of the suite.
 - **SC-004**: Anyone receiving the skill's assets — from the monorepo, a Harold distribution, or a user project — can verify MUnit provenance, license, and modification status from the files alone.
 - **SC-005**: The skill passes the monorepo's skill validation, and the outcome an agent reads is clean, per-assertion readable text (pass/fail counts and messages, no stray formatting artifacts).
 - **SC-006**: No test input can hang a run: MUnit test runs stay inside `maude_run`'s existing per-call timeout and size caps, with divergent executions surfacing as the existing timeout failure.
@@ -170,8 +170,8 @@ A reviewer or redistributor — of Harold, of the skill, or of a user project th
 
 - The skill lives in the Harold monorepo's skills directory (`../skills/munit-testing`), following the maude-manual/maude-primer precedent, and harold-mcp bundles and installs it alongside maude-manual; its knowledge content starts from a book-to-skill conversion of the MUnit documentation and upstream example suites (MUnit examples and maudec's tests), then is curated for the Harold workflow.
 - `maude_run` and `maude_program_diagnostics` are unchanged by this feature; all MUnit knowledge moves into the skill, and the harold-mcp-side work is the reference integration test plus the skill's bundling and setup wiring.
-- The non-interactive mechanism inlines the test content into the runner helper (Maude file access is disabled inside Harold's calls, so the runner cannot read the test file there); the same helper runs unchanged on CI, preserving parity. No interactive `MUnit>` loop, no stdin/stdout driving, anywhere.
-- The vendored snapshot is upstream MUnit master at commit `5fa2fd8` (version 2.0, December 2025) under GPLv3; helper modules derived from upstream remain GPLv3 with modifications documented; Harold (GPLv2) distributes them as separate standalone works with the boundaries stated in the attribution.
+- The non-interactive mechanism inlines the test content into the runner wrapper (Maude file access is disabled inside Harold's calls, so the runner cannot read the test file there); the same wrapper runs unchanged on CI, preserving parity. No interactive `MUnit>` loop, no stdin/stdout driving, anywhere.
+- The vendored snapshot is upstream MUnit master at commit `5fa2fd8` (version 2.0, December 2025) under GPLv3; the driver module derived from upstream remains GPLv3 with its modifications documented; Harold (GPLv2) distributes them as separate standalone works with the boundaries stated in the attribution.
 - A test file contains exactly one `munit` unit, and its header names a module loaded by the session — the pattern of the upstream examples and maudec's suites.
 - Diagnosing a raw MUnit test file yields a parse error by design (it is not standard Maude); the skill teaches that test files are run, not diagnosed.
 - Post-implementation housekeeping (knowledge-base refresh, `CHANGELOG.md` entry, `README.md` review, version-bump suggestion) follows the project's standing recommendations and is not part of this spec's requirements.

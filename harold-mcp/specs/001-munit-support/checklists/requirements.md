@@ -59,4 +59,8 @@
   no checkbox states changed. The first pass added FR-011 (the report-content and
   failures-are-data requirement, which had lost its FR home in the clarify rewrite) — recorded in
   the spec's Clarifications section.
+- Validation run 5 (2026-12-15, after `/speckit-analyze` remediation): all items still pass; no
+  checkbox states changed. Terminology-level amendments only ("runner wrapper" vs "driver
+  module"; FR-005/US5 pluralized to "reference integration tests") plus data-model and fixture
+  layout corrections — no requirement added, removed, or re-scoped.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`.

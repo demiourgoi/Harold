@@ -96,9 +96,9 @@ skills/
 
 # harold-mcp — bundling, installation, reference tests
 Makefile                              # skills: copy every skill dir from ../skills/; munit-fixtures: copy MUnit
-                                      # assets into tests/integration/fixtures/munit/ (git-ignored);
+                                      # assets into tests/integration/fixtures/munit_project/munit/ (git-ignored);
                                       # test/test-integration depend on munit-fixtures
-.gitignore                            # + tests/integration/fixtures/munit/
+.gitignore                            # + tests/integration/fixtures/munit_project/munit/
 src/harold_mcp/
 ├── skill_install.py                  # discover and install every bundled skill dynamically
 └── skills/                           # git-ignored, make skills output (maude-manual + munit-testing)
@@ -106,9 +106,10 @@ tests/
 ├── unit/test_skill_install.py        # discovery + per-skill install/refresh + absent-tree error
 └── integration/
     ├── fixtures/
-    │   ├── munit/                    # git-ignored Makefile copies of the skill assets
-    │   └── munit_project/            # committed reference fixtures: module under test,
-    │                                 #   runner wrapper (inlined test content), CI entry
+    │   └── munit_project/            # reference fixture project: committed module under
+    │       ├── munit/                #   test + runner wrapper (inlined content) + CI
+    │       │                         #   entry; munit/ = git-ignored Makefile copies of
+    │       │                         #   the skill assets (script-mirroring layout)
     ├── test_maude_munit_integration.py        # reference example through maude_run
     └── test_maude_munit_recipe_integration.py # recipe verification via the skill script
 README.md                             # setup command: installs the set of bundled skills

@@ -34,7 +34,7 @@ def install_skill(destination_base: Path, skill_name: str, *, source: Path | Non
 | Target | Change |
 | --- | --- |
 | `skills` | copies **every skill directory** under `../skills/` (directories only, not the README/Makefile) into `src/harold_mcp/skills/` — a new monorepo skill ships with zero Makefile changes (same git-ignored, hatchling-`artifacts`-shipped pattern) |
-| `munit-fixtures` (new) | copies `../skills/munit-testing/assets/*.maude` into `tests/integration/fixtures/munit/` (git-ignored); **skips with a notice** when the monorepo skill is absent (plain checkout) |
+| `munit-fixtures` (new) | copies `../skills/munit-testing/assets/*.maude` into `tests/integration/fixtures/munit_project/munit/` (git-ignored; mirrors the script's `<project>/munit/` layout so the committed wrapper's sibling-relative loads match a real user project); **skips with a notice** when the monorepo skill is absent (plain checkout) |
 | `test`, `test-integration` | depend on `munit-fixtures` |
 
 ## 4. Packaging
@@ -46,7 +46,7 @@ def install_skill(destination_base: Path, skill_name: str, *, source: Path | Non
 
 | Test | What it proves | Skip condition |
 | --- | --- | --- |
-| `test_maude_munit_integration.py` | the committed reference example (module + wrapper with inlined test content) runs through `maude_run`; the reduce result reports the expected executed/passed/failed counts and per-assertion text (spec FR-005, SC-001) | `tests/integration/fixtures/munit/` missing (plain checkout) — skip reason names `make munit-fixtures` |
+| `test_maude_munit_integration.py` | the committed reference example (module + wrapper with inlined test content) runs through `maude_run`; the reduce result reports the expected executed/passed/failed counts and per-assertion text (spec FR-005, SC-001) | `tests/integration/fixtures/munit_project/munit/` missing (plain checkout) — skip reason names `make munit-fixtures` |
 | `test_maude_munit_recipe_integration.py` | the skill's `munit_setup.py` generates a working wrapper + CI entry from a fresh module + test file in a temp project, and the generated wrapper runs through `maude_run` with the expected outcomes (spec US1, the recipe an agent follows) | `../skills/munit-testing/scripts/munit_setup.py` missing — skip reason names the monorepo checkout |
 
 Both use the `FIXTURES_DIR`-style absolute paths of the existing integration tests; assertions
