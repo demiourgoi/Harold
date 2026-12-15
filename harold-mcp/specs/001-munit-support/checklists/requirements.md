@@ -36,10 +36,18 @@
   client sends and receives), not implementation detail; no Python/worker/packaging mechanics
   appear in requirements. Implementation strategy (how the non-interactive execution, the
   vendoring, and the preloading are realized) is deliberately left to `/speckit-plan`.
-- Licensing constraints (FR-011/FR-012) are stated as user-valuable requirements (verifiable
-  provenance in the distribution) rather than as build mechanics; exact SPDX identifiers and
-  the compliance review belong to the design phase.
-- Zero [NEEDS CLARIFICATION] markers: the user's brief was detailed; all open choices were
-  resolved with documented defaults in the Assumptions section (scope limited to `maude_run`,
-  GPLv2/GPLv3 boundary handling, single `munit` unit per test file, snapshot commit).
+- Validation run 2 (2026-12-15, after `/speckit-clarify`): all items still pass; no checkbox
+  states changed. The clarify session replaced the tool-integrated preload design with the
+  skill-based design (see the spec's `## Clarifications` section). The spec now names the
+  project's real product surfaces — the Makefile test target, git-ignored copies, wheel/sdist
+  shipping, `harold-mcp setup`, the book-to-skill converter — because the maintainer specified
+  these mechanics explicitly in the clarification answers; they are scope decisions, not
+  implementation leakage. The underlying mechanics (driver module design, test-text escaping,
+  Makefile recipes, installer internals) remain deliberately unspecified for `/speckit-plan`.
+- Licensing constraints (FR-007) are stated as user-valuable requirements (verifiable provenance
+  that travels with the files) rather than as build mechanics; exact SPDX identifiers and the
+  compliance review belong to the design phase.
+- Zero [NEEDS CLARIFICATION] markers: the clarify session recorded its two decisions (architecture
+  pivot; bundling in harold-mcp) in the spec's Clarifications section; all other open choices
+  remain documented defaults in the Assumptions section.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`.
