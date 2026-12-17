@@ -17,7 +17,7 @@ check: ## Run code quality tools.
 	@uv run deptry src
 
 .PHONY: test
-test: ## Test the code with pytest
+test: munit-fixtures ## Test the code with pytest
 	@echo "🚀 Testing code: Running pytest"
 	@uv run python -m pytest --cov --cov-config=pyproject.toml --cov-report=xml
 
@@ -30,7 +30,7 @@ test-unit: ## Run the unit tests only (fast; no Maude interpreter)
 # the local dev box and on smaller CI runners. Cap it on shared machines with
 # PYTEST_XDIST_AUTO_NUM_WORKERS=<n>. `make test` stays sequential for CI/release.
 .PHONY: test-integration
-test-integration: ## Run the integration tests only, in parallel (spawns the real Maude interpreter; slower than unit)
+test-integration: munit-fixtures ## Run the integration tests only, in parallel (spawns the real Maude interpreter; slower than unit)
 	@echo "🚀 Testing code: Running integration tests (pytest-xdist, -n auto)"
 	@uv run python -m pytest tests/integration -n auto
 
@@ -41,9 +41,27 @@ run: ## Run the server
 	@uv run harold-mcp
 
 .PHONY: skills
-skills: ## Copy the maude-manual skill from the monorepo into the package tree
-	@echo "🚀 Copying ../skills/maude-manual into src/harold_mcp/skills"
-	@uv run python -c "import shutil; shutil.rmtree('src/harold_mcp/skills', ignore_errors=True); shutil.copytree('../skills/maude-manual', 'src/harold_mcp/skills/maude-manual')"
+skills: ## Copy every monorepo skill directory into the package tree
+	@echo "🚀 Copying ../skills/*/ into src/harold_mcp/skills"
+	@uv run python -c "import pathlib, shutil; root = pathlib.Path('src/harold_mcp/skills'); shutil.rmtree(root, ignore_errors=True); root.mkdir(parents=True); [shutil.copytree(source, root / source.name) for source in sorted(pathlib.Path('../skills').iterdir()) if source.is_dir() and not source.name.startswith('.')]"
+
+# The MUnit integration tests load the skill's own MUnit files, copied here so the
+# fixtures stay a single source of truth. Only the two loadable Maude files are
+# copied (the attribution sidecars are named LICENSE-*.maude but are prose, so a
+# *.maude glob would match them). Plain checkouts (no monorepo) skip the copy.
+MUNIT_SKILL := ../skills/munit-testing
+MUNIT_FIXTURES := tests/integration/fixtures/munit_project/munit
+
+.PHONY: munit-fixtures
+munit-fixtures: ## Copy the skill's MUnit assets into the integration fixtures (skipped without the monorepo)
+	@if [ -d "$(MUNIT_SKILL)/assets" ]; then \
+		rm -rf "$(MUNIT_FIXTURES)"; \
+		mkdir -p "$(MUNIT_FIXTURES)"; \
+		cp "$(MUNIT_SKILL)/assets/mUnit.maude" "$(MUNIT_SKILL)/assets/munit-driver.maude" "$(MUNIT_FIXTURES)/"; \
+		echo "🚀 Copied the MUnit assets into $(MUNIT_FIXTURES)"; \
+	else \
+		echo "Monorepo skill not found at $(MUNIT_SKILL); skipping the MUnit fixtures"; \
+	fi
 
 .PHONY: build
 build: clean-build skills ## Build wheel file

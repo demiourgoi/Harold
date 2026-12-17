@@ -25,20 +25,30 @@ Planned tools: a vector index of the Maude documentation for retrieval-augmented
 
 ```bash
 uvx harold-mcp --version   # check the install
-uvx harold-mcp setup       # install the Harold skills (currently just maude-manual) into ./.agents/skills of the current directory — see "The `setup` command"
+uvx harold-mcp setup       # install the bundled agent skills (maude-manual, maude-primer, munit-testing) into ./.agents/skills of the current directory — see "The `setup` command"
 ```
 
 Harold requires **Python 3.14** (the `maude` dependency ships CPython 3.14 wheels only, so the metadata pins the 3.14 series); `uvx` downloads it automatically if missing, or run `uv python install 3.14` / pass `uvx --python 3.14`. The `maude` dependency bundles the Maude interpreter (built against Maude 3.5.1), so there is nothing else to install.
 
 ### The `setup` command
 
-`setup` copies the bundled `maude-manual` skill (the Maude 3.5.1 manual as an agent skill) into your agent's skills directory, following the [standard skills locations](https://docs.mistral.ai/vibe/code/cli/skills#locations):
+`setup` copies the **agent skills bundled with harold-mcp** into your agent's skills directory, following the [standard skills locations](https://docs.mistral.ai/vibe/code/cli/skills#locations):
 
-- default: `./.agents/skills/maude-manual` (project-level);
-- `-g`/`--global`: `~/.agents/skills/maude-manual` (user-level);
+- default: `./.agents/skills/` (project-level);
+- `-g`/`--global`: `~/.agents/skills/` (user-level);
 - `--directory PATH`: any other skills directory.
 
-Re-running `setup` refreshes the installed skill (a full re-copy), and never touches anything else in the directory.
+The bundled set is discovered from the package at install time (one directory per skill), and today it is:
+
+| Skill | What it gives the agent |
+| --- | --- |
+| `maude-manual` | the Maude 3.5.1 manual as a reference knowledge base |
+| `maude-primer` | the Maude 2.0 Primer, for beginner-level explanations |
+| `munit-testing` | unit testing with MUnit: assertion reference, the runner recipe for `maude_run`, CI parity, troubleshooting, and the vendored MUnit files (`assets/`) that a project copies in |
+
+Re-running `setup` refreshes every installed skill (a full re-copy per skill), and never touches anything else in the directory.
+
+The `munit-testing` skill is operational: its `scripts/munit_setup.py` copies the MUnit library into *your* project and generates the runner wrapper, so the same files run on CI with plain `maude`. See the skill's `SKILL.md` after `setup`.
 
 ### Update
 
@@ -48,7 +58,7 @@ Refresh the package and run `setup` again:
 uvx --refresh harold-mcp setup
 ```
 
-This refreshes the package and installs the Harold skills (currently just `maude-manual`) into `./.agents/skills` of the current directory — see [The `setup` command`](#the-setup-command) for the destinations.
+This refreshes the package and installs the bundled agent skills into `./.agents/skills` of the current directory — see [The `setup` command](#the-setup-command) for the destinations.
 
 Alternatively, configure your MCP client with `uvx harold-mcp@latest` to update-check on each boot (slightly longer boot; negligible for IDEs, which spawn MCP servers in the background — CLI clients may differ). To pin a version, check the [PyPI release history](https://pypi.org/project/harold-mcp/#history) and use `uvx harold-mcp@VERSION`, e.g. `uvx harold-mcp@0.0.2`.
 

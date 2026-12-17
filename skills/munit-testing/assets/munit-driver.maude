@@ -1,0 +1,258 @@
+*** ==========================================================================
+*** munit-driver.maude -- non-interactive driver for MUnit test files.
+***
+*** Part of the `munit-testing` agent skill.  A modified derivative of MUnit's
+*** io.maude (GPLv3): the provenance statement and the list of modifications
+*** live in LICENSE-munit-driver.maude, next to this file.
+***
+*** Load order (the generated runner wrapper performs it):
+***   load <module-under-test>.maude
+***   load mUnit.maude
+***   load munit-driver.maude
+***
+*** Public entry point, used from a module that imports MUNIT-DRIVER:
+***   reduce runTests("<munit ... endu>")  ->  the test report, as a String.
+***
+*** The report is data: failing assertions are reported inside it and the
+*** evaluation completes normally.  An input that is not one `munit` unit, and a
+*** unit naming a module this session cannot test, are reported as text too.
+*** There are no top-level commands, no I/O, and no input from stdin.
+*** ==========================================================================
+
+*** --------------------------------------------------------------------------
+*** Reused from MUnit's io.maude, unmodified: the meta-level helper, the bubble
+*** grammar signature, and the grammar builder (with its Bubble hooks).
+*** --------------------------------------------------------------------------
+
+fmod META-OPS is
+  inc META-LEVEL .
+
+  var  SSDS : SubsortDeclSet .
+  vars IL IL' : ImportList .
+  var  EqS : EquationSet .
+  var  ODS : OpDeclSet .
+  var  MAS : MembAxSet .
+  var  RS : RuleSet .
+  var  SS : SortSet .
+  var  H : Header .
+
+  op addImports : ImportList Module -> Module .
+  eq addImports(IL', fmod H is IL sorts SS . SSDS ODS MAS EqS endfm) =
+                     fmod H is IL IL' sorts SS . SSDS ODS MAS EqS endfm .
+  eq addImports(IL', mod H is IL sorts SS . SSDS ODS MAS EqS RS endm) =
+                     mod H is IL IL' sorts SS . SSDS ODS MAS EqS RS endm .
+
+endfm
+
+fmod MUNIT-SIGNATURE is
+
+  sorts @Token@ @NeTokenList@ @Bubble@ .
+
+  sorts @MUnitModule@ @MUnitPredicate@ @MUnitPredList@ .
+  subsort @MUnitPredicate@ < @MUnitPredList@ .
+
+  op __ : @MUnitPredList@ @MUnitPredList@ -> @MUnitPredList@ [ctor assoc] .
+
+  *** assertTrue(t) -- the normal form of t is true
+  op assertTrue : @Bubble@ -> @MUnitPredicate@ [ctor] .
+
+  *** assertFalse(t) -- the normal form of t is false
+  op assertFalse : @Bubble@ -> @MUnitPredicate@ [ctor] .
+
+  *** assertTrueMsg(t, "message") -- as assertTrue, plus the message
+  op assertTrueMsg : @Bubble@ @Token@ -> @MUnitPredicate@ [ctor] .
+
+  *** assertEqual(t, t') -- t and t' have the same normal form
+  op assertEqual : @Bubble@ @Bubble@ -> @MUnitPredicate@ [ctor comm] .
+
+  *** assertDifferent(t, t') -- t and t' have different normal forms
+  op assertDifferent : @Bubble@ @Bubble@ -> @MUnitPredicate@ [ctor comm] .
+
+  *** assertReachable(t, t') -- t' is reachable from t (unbounded)
+  op assertReachable : @Bubble@ @Bubble@ -> @MUnitPredicate@ [ctor] .
+
+  *** assertReachableBnd(t, t', bnd) -- t' is reachable from t in bnd steps
+  op assertReachableBnd : @Bubble@ @Bubble@ @Token@ -> @MUnitPredicate@ [ctor] .
+
+  *** hasSolution(t, pat, mode, bound, cond) -- a solution exists
+  op hasSolution : @Bubble@ @Bubble@ @Token@ @Token@ @Bubble@ -> @MUnitPredicate@ [ctor] .
+
+  *** noSolution(t, pat, mode, bound, cond) -- no solution exists
+  op noSolution : @Bubble@ @Bubble@ @Token@ @Token@ @Bubble@ -> @MUnitPredicate@ [ctor] .
+
+  *** assertSort(t, s) -- the normal form of t has exactly sort s
+  op assertSort : @Bubble@ @Bubble@ -> @MUnitPredicate@ [ctor] .
+
+  *** assertLeqSort(t, s) -- the normal form of t has sort s' <= s
+  op assertLeqSort : @Bubble@ @Bubble@ -> @MUnitPredicate@ [ctor] .
+
+  *** assertNoSort(t) -- the normal form of t is only defined at kind level
+  op assertNoSort : @Bubble@ -> @MUnitPredicate@ [ctor] .
+
+  op munit_is_endu : @Token@ @MUnitPredList@ -> @MUnitModule@ [ctor] .
+endfm
+
+fmod META-MUNIT-SIGN is
+  inc META-OPS .
+
+  op BUBBLES : -> FModule .
+  eq BUBBLES
+    = (fmod 'MUNIT-GRAMMAR is
+        including 'QID-LIST .
+        sorts none .
+        none
+        op 'token : 'Qid -> '@Token@
+             [special(
+               (id-hook('Bubble, '1 '1)
+                op-hook('qidSymbol, '<Qids>, nil, 'Qid)))] .
+        op 'neTokenList : 'QidList -> '@NeTokenList@
+             [special(
+               (id-hook('Bubble, '1 '-1 '`( '`))
+                op-hook('qidListSymbol, '__, 'QidList 'QidList, 'QidList)
+                op-hook('qidSymbol, '<Qids>, nil, 'Qid)
+                id-hook('Exclude, '. ':)))] .
+        op 'bubble : 'QidList -> '@Bubble@
+             [special(
+               (id-hook('Bubble, '1 '-1 '`( '`))
+                op-hook('qidListSymbol, '__, 'QidList 'QidList, 'QidList)
+                op-hook('qidSymbol, '<Qids>, nil, 'Qid)
+                id-hook('Exclude, 'eq 'ceq 'rl 'crl 'mb 'cmb 'sd 'csd
+                                  'var 'vars 'strat 'endm
+                                  'endfm 'endsm 'sorts 'subsort 'subsorts
+                                  'subclass 'subclasses 'op 'ops
+                                  'protecting 'pr 'including 'inc 'extending
+                                  'ctor 'assoc 'comm '==)))] .
+        none
+        none
+     endfm) .
+
+  op MUNIT-GRAMMAR : -> FModule [memo] .
+  eq MUNIT-GRAMMAR = addImports((including 'MUNIT-SIGNATURE .), BUBBLES) .
+
+endfm
+
+*** --------------------------------------------------------------------------
+*** New: the non-interactive entry point and the report renderer.
+*** --------------------------------------------------------------------------
+
+fmod MUNIT-DRIVER is
+  pr MUNIT-COMMAND-PROCESSING .
+  pr META-MUNIT-SIGN .
+  pr CONVERSION .
+  pr LEXICAL .
+
+  var  S : String .
+  var  T : Term .
+  var  Ty : Type .
+  var  CORR FAIL : Nat .
+  var  INFO QIL : QidList .
+  var  Q PREV : Qid .
+
+  *** runTests(s) -- s is the text of one `munit <module> is ... endu` unit.
+  op runTests : String -> String .
+  ceq runTests(S) = renderResult(procMUnit(T))
+   if {T, Ty} := metaParse(MUNIT-GRAMMAR, tokenize(S), '@MUnitModule@) /\
+      upModule(unitModuleName(tokenize(S)), true) :: Module .
+  ceq runTests(S) = notTestableReport(unitModuleName(tokenize(S)))
+   if {T, Ty} := metaParse(MUNIT-GRAMMAR, tokenize(S), '@MUnitModule@) /\
+      not (upModule(unitModuleName(tokenize(S)), true) :: Module) .
+  ceq runTests(S) = emptySuiteReport
+   if isEmptySuite(tokenize(S)) /\
+      upModule(unitModuleName(tokenize(S)), true) :: Module .
+  ceq runTests(S) = notTestableReport(unitModuleName(tokenize(S)))
+   if isEmptySuite(tokenize(S)) /\
+      not (upModule(unitModuleName(tokenize(S)), true) :: Module) .
+  eq runTests(S) = noParseReport [owise] .
+
+  *** The module named by the unit's header: the token after `munit`.
+  op unitModuleName : QidList -> Qid .
+  eq unitModuleName('munit Q QIL) = Q .
+  eq unitModuleName(QIL) = 'error [owise] .
+
+  *** `munit M is endu` -- an empty suite is a valid run with nothing to do.
+  *** (The bubble grammar cannot parse an empty predicate list, so this shape
+  *** is recognized before parsing; see LICENSE-munit-driver.maude.)
+  op isEmptySuite : QidList -> Bool .
+  eq isEmptySuite('munit Q 'is 'endu) = true .
+  eq isEmptySuite(QIL) = false [owise] .
+
+  *** The report: counts, then one block per assertion, color markers removed.
+  op renderResult : UnitResult -> String .
+  eq renderResult(< CORR, FAIL, INFO >) =
+       "\n" + string(CORR + FAIL, 10) + " test cases were executed.\n"
+     + "\n" + string(FAIL, 10) + " failures.\n"
+     + renderTokens(cleanInfo(INFO)) + "\n" .
+
+  *** MUnit embeds ANSI color markers as qids; the report is plain text.
+  op cleanInfo : QidList -> QidList .
+  eq cleanInfo(nil) = nil .
+  eq cleanInfo('\r QIL) = cleanInfo(QIL) .
+  eq cleanInfo('\g QIL) = cleanInfo(QIL) .
+  eq cleanInfo('\! QIL) = cleanInfo(QIL) .
+  eq cleanInfo('\o QIL) = cleanInfo(QIL) .
+  eq cleanInfo(Q QIL) = Q cleanInfo(QIL) [owise] .
+
+  *** Join the message tokens the way a reader expects: no spaces around
+  *** parentheses, brackets and commas, one space everywhere else.  Tokens that
+  *** render to the empty string (MUnit's color markers and its explicit space
+  *** tokens) contribute nothing.
+  op renderTokens : QidList -> String .
+  eq renderTokens(nil) = "" .
+  ceq renderTokens(Q QIL) = printTokens(Q) + renderRest(Q, QIL) if printTokens(Q) =/= "" .
+  ceq renderTokens(Q QIL) = renderTokens(QIL) if printTokens(Q) == "" .
+
+  op renderRest : Qid QidList -> String .
+  eq renderRest(PREV, nil) = "" .
+  ceq renderRest(PREV, Q QIL) = separator(PREV, Q) + printTokens(Q) + renderRest(Q, QIL)
+   if printTokens(Q) =/= "" .
+  ceq renderRest(PREV, Q QIL) = renderRest(PREV, QIL) if printTokens(Q) == "" .
+
+  op separator : Qid Qid -> String .
+  ceq separator(PREV, Q) = "" if tightBefore(Q) .
+  ceq separator(PREV, Q) = "" if tightAfter(PREV) .
+  eq separator(PREV, Q) = " " [owise] .
+
+  *** Tokens that hug the token on their left.
+  op tightBefore : Qid -> Bool .
+  eq tightBefore('`() = true .
+  eq tightBefore('`)) = true .
+  eq tightBefore('`,) = true .
+  eq tightBefore('.) = true .
+  eq tightBefore('`[) = true .
+  eq tightBefore('`]) = true .
+  eq tightBefore('`{) = true .
+  eq tightBefore('`}) = true .
+  eq tightBefore(';) = true .
+  eq tightBefore('\n) = true .
+  eq tightBefore(Q) = false [owise] .
+
+  *** Tokens that hug the token on their right.
+  op tightAfter : Qid -> Bool .
+  eq tightAfter('`() = true .
+  eq tightAfter('`[) = true .
+  eq tightAfter('`{) = true .
+  eq tightAfter('\n) = true .
+  eq tightAfter(Q) = false [owise] .
+
+  op emptySuiteReport : -> String .
+  eq emptySuiteReport = "\n0 test cases were executed.\n\n0 failures.\n\n" .
+
+  op noParseReport : -> String .
+  eq noParseReport =
+       "\nError: the test content is not a single MUnit unit.\n"
+     + "\nExpected one unit of the form"
+     + "\n\n  munit <module-name> is <assertions> endu\n\n"
+     + "naming a module loaded in this session. Nothing was executed: check the"
+     + " `munit` header, the assertion syntax, and the closing `endu`.\n" .
+
+  op notTestableReport : Qid -> String .
+  eq notTestableReport(Q) =
+       "\nError: the module " + printTokens(Q) + " cannot be tested.\n"
+     + "\nThe unit's header must name a functional or system module loaded in"
+     + "\nthis session. Add a `load " + printTokens(Q) + ".maude` line to the"
+     + "\nrunner wrapper (and regenerate it) if the module file is missing.\n"
+     + "Nothing was executed.\n" .
+
+endfm
+
+*** No top-level commands: loading this file must have no effect on the session.
