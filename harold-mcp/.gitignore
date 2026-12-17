@@ -5,6 +5,8 @@ docs/source
 src/harold_mcp/skills/
 .vibe
 .review.md
+# Assets of munit-testing, copied at test time
+tests/integration/fixtures/munit_project/munit/
 
 # From https://raw.githubusercontent.com/github/gitignore/main/Python.gitignore
 

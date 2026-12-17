@@ -1,5 +1,70 @@
 # Changelog
 
+## [0.1.1]
+
+MUnit unit testing for Maude arrives as a new `munit-testing` agent skill (with the library
+vendored, a non-interactive driver, and a script that wires a project up), and `harold-mcp setup`
+now installs every bundled skill instead of a hard-coded one.
+
+### Added
+
+- **`munit-testing` agent skill** — teaches coding agents to unit test Maude modules with
+  [MUnit](https://github.com/ariesco/MUnit): the `munit <module> is <assertions> endu` syntax, all
+  twelve assertion kinds with their semantics, three worked suites, a troubleshooting table, and
+  the recipe to run a suite non-interactively through `maude_run` (no prompt loop, no stdin, no
+  stdout scraping). It ships the pinned upstream library (`mUnit.maude`, v2.0 @ `5fa2fd8`,
+  byte-identical), a non-interactive driver (`munit-driver.maude`, a documented GPLv3 derivative of
+  upstream `io.maude` exposing `runTests : String -> String`), and the attribution sidecars
+  (`NOTICE.md`, `LICENSE-*`, `GPLv3.txt`) that travel with every copy. The MCP tools are unchanged:
+  a test suite is ordinary project content, run by `reduce runTests(<constant>)`.
+- **`scripts/munit_setup.py`** — the skill's stdlib-only tool: copies the MUnit files into
+  `<project>/munit/`, generates the runner wrapper and the CI entry from a test file (escaping the
+  test text deterministically), and prints the exact `maude_run` call and plain-`maude` invocation.
+  Idempotent, guarded by `--force`, and specific about its error codes.
+- **CI parity** — the generated `ci-run-<suite>.maude` runs the same wrapper with plain `maude`, so
+  a project set up by the skill reports identical outcomes on CI. The skill documents it and the
+  integration tests assert it.
+- **`make munit-fixtures`** — copies the skill's own MUnit files into
+  `tests/integration/fixtures/munit_project/munit/` (git-ignored, single source of truth); `test`
+  and `test-integration` depend on it and skip the MUnit tests in a plain checkout.
+- **MUnit reference integration tests** — `test_maude_munit_integration.py` runs the committed
+  reference suite (ten assertions, one intentional failure, a bounded search) through `maude_run`
+  and asserts the report's counts and per-assertion text, and
+  `test_maude_munit_recipe_integration.py` runs the skill's script on a temporary project and then
+  runs the *generated* wrapper, so the recipe agents follow stays verified.
+
+### Changed
+
+- **`harold-mcp setup` installs the whole bundled skill set** — the installer discovers the skills
+  from the packaged tree at install time (one directory per skill) instead of naming `maude-manual`,
+  reports each installed path, and still fails with the `make skills` error when the packaged tree
+  is absent or empty (never a silent zero-skill install). Per-skill full-refresh semantics are
+  unchanged, and installing one skill leaves its siblings alone.
+- **`make skills` copies every monorepo skill directory** into the package tree, so a new skill
+  ships with no Makefile change. As a consequence the wheel, the sdist and `setup` now also carry
+  `maude-primer`, which was previously monorepo-only.
+- **Type-check configuration** — the bundled skills tree (`src/harold_mcp/skills`, generated and
+  git-ignored) is excluded from mypy and basedpyright, and `.specify/` from ruff, so the quality
+  gates no longer depend on whether `make skills` ran and no longer reformat the vendored speckit
+  scaffolding.
+- **README** — the `setup` section documents the bundled skill set and what each skill provides.
+
+### Fixed
+
+- **Dependency attribution in `maude_program_diagnostics`** — a warning Maude attributes to a
+  dependency that shares the diagnosed file's name now falls back to a whole-file diagnostic naming
+  that dependency instead of fabricating a line in the diagnosed file (issue #4).
+- **Skill refresh over a symlinked destination** — a symlinked skill directory is unlinked before
+  the copy instead of being removed recursively (issue #4).
+- **Server instructions** — advertise the two tool areas and mark documentation search as planned
+  (issue #4).
+
+### General fixes
+
+- Assorted documentation and planning updates: the spec-kit scaffolding and project constitution,
+  the MUnit feature's specification/plan/contracts/task breakdown, dependency-name scanning notes,
+  and restored Zed/opencode MCP configuration examples in the README.
+
 ## [0.1.0]
 
 New `harold-mcp setup` command, and the `maude-manual` skill now ships inside the

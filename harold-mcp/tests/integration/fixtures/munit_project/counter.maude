@@ -1,0 +1,30 @@
+fmod NUMERALS is
+  pr NAT .
+
+  vars N M : Nat .
+
+  op even : Nat -> Bool .
+  eq even(0) = true .
+  eq even(s N) = not even(N) .
+
+  op add : Nat Nat -> Nat .
+  eq add(0, N) = N .
+  eq add(s M, N) = s add(M, N) .
+
+  op double : Nat -> Nat .
+  eq double(N) = add(N, N) .
+
+  --- Intentionally partial: tally(true) stays at the kind level.
+  op tally : Bool -> [Nat] .
+  eq tally(false) = 0 .
+endfm
+
+mod COUNTDOWN is
+  pr NUMERALS .
+
+  sort Countdown .
+  op n : Nat -> Countdown [ctor] .
+
+  var N : Nat .
+  rl [down] : n(s N) => n(N) .
+endm

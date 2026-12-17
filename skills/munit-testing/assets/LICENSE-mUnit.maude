@@ -1,0 +1,34 @@
+# Provenance sidecar: mUnit.maude
+
+This directory ships `mUnit.maude`, the MUnit library for Maude, **verbatim**.
+
+| Field | Value |
+| --- | --- |
+| Project | MUnit — a unit testing framework for Maude |
+| Repository | <https://github.com/ariesco/MUnit> |
+| Author | Adrián Riesco |
+| Version | 2.0 (October 2025) |
+| Pinned commit | `5fa2fd8` (`5fa2fd8c40d8bb3aaad919362578286d1b04dc49`) |
+| Upstream path | `mUnit.maude` |
+| License | GNU General Public License, version 3 — full text in `GPLv3.txt`, in this directory |
+| Status | verbatim copy: byte-identical to upstream, never hand-edited, so it can be diffed against a later upstream revision |
+| SHA-256 | `72482a9feaf342dafe380f871084f7900aa589a6de4703cfb1208af3f380fd53` |
+
+`mUnit.maude` contains the engine (`UNIT-RESULT`, `AUX`, `MUNIT-COMMAND-PROCESSING`): the assertion
+evaluation and the bubble solving used by `munit-driver.maude`. It declares no top-level commands
+and starts no interface on its own; the interactive part of MUnit lives in upstream's `io.maude`,
+which this skill does not ship.
+
+See [`NOTICE.md`](NOTICE.md) for the complete per-file provenance table of this directory.
+
+## Updating
+
+Re-vendoring is a deliberate change. To move to a newer upstream revision:
+
+1. copy the new `mUnit.maude` over this one (keep it byte-identical; do not add headers),
+2. copy the new upstream `LICENSE` over `GPLv3.txt` if it changed,
+3. update the commit and the SHA-256 in this file and in [`NOTICE.md`](NOTICE.md),
+4. re-check `munit-driver.maude` against the new upstream `io.maude` — the driver re-declares parts
+   of it, so a grammar change upstream needs a matching change here
+   (see [`LICENSE-munit-driver.maude`](LICENSE-munit-driver.maude)),
+5. run harold-mcp's MUnit integration tests (`make munit-fixtures && make test-integration`).

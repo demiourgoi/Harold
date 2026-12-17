@@ -20,3 +20,4 @@
 ::: harold_mcp.maude.worker
 ::: harold_mcp.maude.worker_errors
 ::: harold_mcp.settings
+::: harold_mcp.skill_install

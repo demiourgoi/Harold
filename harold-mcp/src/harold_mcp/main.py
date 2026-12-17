@@ -5,7 +5,7 @@ from typing import Annotated
 from cyclopts import App, Parameter
 
 from harold_mcp.server import run as run_server
-from harold_mcp.skill_install import install_skill
+from harold_mcp.skill_install import bundled_skills, install_skill
 
 app = App(name="harold-mcp", help="An MCP server for AI-assisted Maude programming.")
 _ = app.command(serve := App(name="serve"))
@@ -26,10 +26,11 @@ def setup(
     / "skills",
     global_: Annotated[bool, Parameter(["--global", "-g"], help="Install into ~/.agents/skills instead.")] = False,
 ) -> None:
-    """Install the bundled maude-manual skill for coding agents."""
+    """Install the bundled agent skills for coding agents."""
     base = Path.home() / ".agents" / "skills" if global_ else directory
-    installed = install_skill(base)
-    print(f"Installed the {installed.name} skill at {installed} (harold-mcp {version('harold-mcp')}).")
+    for skill_name in bundled_skills():
+        installed = install_skill(base, skill_name)
+        print(f"Installed the {installed.name} skill at {installed} (harold-mcp {version('harold-mcp')}).")
 
 
 if __name__ == "__main__":  # pragma: no cover

@@ -1,0 +1,66 @@
+# Provenance sidecar: munit-driver.maude
+
+`munit-driver.maude` is a **modified derivative** of MUnit's `io.maude`, published under the same
+license as upstream: GNU General Public License, version 3 (full text in `GPLv3.txt`, in this
+directory).
+
+| Field | Value |
+| --- | --- |
+| Upstream project | MUnit — a unit testing framework for Maude (`ariesco/MUnit`) |
+| Upstream author | Adrián Riesco |
+| Upstream version | 2.0 (October 2025), commit `5fa2fd8` |
+| Upstream file | `io.maude` |
+| This file | `munit-driver.maude` (this directory) |
+| Status | derivative work, GPLv3; modifications listed below |
+| Verified with | Maude 3.5.1 (the version pinned by harold-mcp) |
+
+## What was reused from `io.maude`
+
+Copied essentially unchanged, so that the test grammar behaves exactly as upstream:
+
+1. **`fmod META-OPS`** — the `addImports` helper that prepends an import list to a meta-module.
+2. **`fmod MUNIT-SIGNATURE`** — the bubble grammar signature: the `@Token@` / `@NeTokenList@` /
+   `@Bubble@` sorts, the `@MUnitModule@` / `@MUnitPredicate@` / `@MUnitPredList@` sorts, the twelve
+   assertion operators and `munit_is_endu`.
+3. **`fmod META-MUNIT-SIGN`** — the `BUBBLES` meta-module (the `Bubble` special operators with
+   their hooks) and the `MUNIT-GRAMMAR` builder that imports `MUNIT-SIGNATURE` into it.
+4. **The report layout** — adapted from `printUR`, the counts-then-assertions shape that MUnit's
+   users already know.
+
+The assertion semantics themselves are **not** reimplemented here: `procMUnit` / `procProps` come
+from the vendored `mUnit.maude`.
+
+## What changed (and why)
+
+1. **No interactive interface.** The `MUNIT-IO` object module, its `State` machine, the `open`,
+   `quit` and `q` commands, `loop init-munit`, `write(...)`, `getLine(...)` and the banner are
+   removed: the driver reads nothing from stdin and prints nothing to stdout.
+2. **No external objects.** `STD-STREAM`, `FILE` and the `maybe`/`Term` parameterization are not
+   imported, so the driver needs no file or process access — it runs inside interpreters where
+   Maude IO is disabled.
+3. **A pure entry point.** Instead of a REPL, the public interface is
+   `op runTests : String -> String .`: the text of one `munit ... endu` unit in, the report out, as
+   the value of a `reduce` step. Parsing uses the upstream grammar
+   (`metaParse(MUNIT-GRAMMAR, tokenize(S), '@MUnitModule@)`), evaluation uses upstream
+   `procMUnit`.
+4. **Report rendering.** `printUR`'s color-marker qids (`'\r`, `'\g`, `'\!`, `'\o`) are filtered out
+   of the result list before rendering, and the message tokens are joined by a small renderer so the
+   report is plain text with conventional spacing (Maude 3.5.1's `printTokens` spaces punctuation
+   differently from the Maude versions upstream was written against). The counts line keeps
+   upstream's wording.
+5. **Reported data instead of a stuck loop.** Input that does not parse as one `munit` unit yields a
+   diagnostic report string; a unit naming a module this session did not load yields a report naming
+   that module (upstream's `procMUnit` prints "The module is not loaded", without the name).
+   An empty assertion list (`munit M is endu`) — which the bubble grammar cannot parse — is
+   recognized before parsing and reported as `0 test cases were executed. 0 failures.`.
+   None of these raise Maude-level errors: the step that runs the suite always completes.
+6. **No top-level commands.** The file only declares modules, so loading it has no effect on the
+   session (upstream `io.maude` ends with `erew run .` and `loop init-munit .`).
+7. **No I/O, no globals.** Nothing writes to stdout/stderr and no attribute sets are toggled.
+
+## Obligations if you modify it further
+
+State your changes, keep this file next to the derived file, and keep the GPLv3 text alongside it.
+Do not present a modified driver as upstream MUnit's `io.maude`.
+
+See [`NOTICE.md`](NOTICE.md) for the complete per-file provenance table of this directory.

@@ -8,8 +8,8 @@ harold-mcp is untouched (spec FR-006).
 ## 1. `skill_install.py` — dynamic discovery of the bundled skills
 
 ```python
-def bundled_skills() -> tuple[str, ...]: ...          # discovered subdirectories of the packaged skills tree
-def skill_source(skill_name: str) -> Path: ...        # packaged source dir for one skill
+def bundled_skills() -> tuple[str, ...]: ...  # discovered subdirectories of the packaged skills tree
+def skill_source(skill_name: str) -> Path: ...  # packaged source dir for one skill
 def install_skill(destination_base: Path, skill_name: str, *, source: Path | None = None) -> Path: ...
 ```
 
